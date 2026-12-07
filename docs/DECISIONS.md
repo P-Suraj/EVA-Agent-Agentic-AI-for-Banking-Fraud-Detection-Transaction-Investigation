@@ -140,3 +140,66 @@
 - **Context**: Multi-tenant banking systems require clients to submit idempotency keys. If idempotency keys are globally scoped, two clients using `"req-001"` will collide across tenants.
 - **Decision**: Implemented `AuthoritativeIdempotencyStore` keyed by `(principal_id, idempotency_key)`. Replaying an identical transaction returns the cached result without invoking the simulator (mutation count = 0). Conflicting parameters return `IDEMPOTENCY_CONFLICT`. To prevent cross-tenant collisions in the underlying simulator's internal store, the gateway passes `scoped_idempotency_key = f"{principal_id}:{request.idempotency_key}"` to simulator transfer methods.
 - **Boundary**: Guarantees at-most-once execution within the single-process simulated boundary; explicitly does not claim distributed exactly-once execution.
+
+---
+
+## ADR-016: Deterministic Agent Runtime Wrapping the LLM Brain
+- **Status**: `VERIFIED`
+- **Context**: An LLM deciding tool calls can hallucinate confirmations, claim money was sent, or be manipulated into executing transfers without customer consent.
+- **Decision**: `BankingToolbox` exposes `prepare_transfer` only—there is no execution tool for the model. `EvaAgent` runs a deterministic outer loop: OTP verification -> strict customer `YES`/`NO` confirmation -> `InjectionDetector` input filter -> brain response -> deterministic confirmation prompt. Money only moves through `FraudAwareExecutionGateway` after explicit customer confirmation.
+
+---
+
+## ADR-017: Input Filtering & Provenance Guards Outside the Model
+- **Status**: `VERIFIED`
+- **Context**: Prompt-injection payloads embedded inside untrusted bank records (beneficiary display names, incoming transaction references) can hijack even well-prompted models.
+- **Decision**: Implemented `InjectionDetector` (scans customer inputs and warns on instruction-like strings in tool outputs) and `ProvenanceGuard` (enforces that both the recipient identifier/name and the exact transfer amount appear in the customer's own messages within the active request window). Verified against `CompromisedBrain`.
+
+---
+
+## ADR-018: Explainable Rules-Only Fraud Default with Optional Unverified ML
+- **Status**: `VERIFIED`
+- **Context**: Phase 4 adds pre-execution fraud scoring (`LOW`, `MEDIUM`, `HIGH`). An external PaySim ML dataset requires Kaggle authentication and synthetic mobile-money assumptions that cannot be independently audited offline.
+- **Decision**: `RuleBasedFraudScorer` is the verified default scorer, producing deterministic `[0, 1]` scores and per-signal point explanations from authoritative simulator state (`extract_features`). `ModelFraudScorer` and `HybridFraudScorer` remain optional and explicitly labelled unverified when no local model artifact exists.
+
+---
+
+## ADR-019: Config-Driven Claude Selection & Hard INR Budget Cap
+- **Status**: `VERIFIED`
+- **Context**: Hardcoding model IDs inside Python modules hinders switching between fast/cheap (`claude-haiku-5-5`) and stronger (`claude-sonnet-5-5`) models, and unbounded multi-turn evaluation loops create denial-of-wallet risk.
+- **Decision**: Model IDs, effort, token limits, pricing assumptions, and the `max_budget_inr` cap (`INR 100.00`) are stored in [config/eva.json](../config/eva.json) and loaded by `AgentConfig`. `BudgetTracker.check_before_call()` enforces a hard stop (`BudgetExceededError`) before every API call once spend reaches the cap.
+
+---
+
+## ADR-020: OtpChannel Protocol with Test-Only Fixed Provider
+- **Status**: `VERIFIED`
+- **Context**: Step-up OTP flows need deterministic testability without risking a hardcoded OTP bypass in normal or demo executions.
+- **Decision**: Defined the `OtpChannel` protocol in `banking_agent.otp`. `EvaAgent` defaults to `SimulatedOtpChannel` (seeded RNG 6-digit codes, 3-attempt lockout). A fixed-code provider (`FixedOtpChannel`) lives exclusively in `tests/` and can only be injected explicitly by tests.
+
+---
+
+## ADR-021: Agentic Layer Beside the Frozen Core, Never Holding Money
+- **Status**: `VERIFIED`
+- **Context**: Phase 5 brings JPMorgan-Chase-style agentic capabilities (proactive coaching, cash-flow forecasting, bill pay, goals, subscription control, anomaly detection and disputes) to EVA. These need state the Phase 1 simulator does not model (merchant categories, bills, goals, disputes), but Phases 1–3 are frozen.
+- **Decision**: Added `banking_agentic.AgenticLedger` beside the simulator. It holds only metadata and non-money customer intent. All seeded history (salary, rent, merchants, billers, one planted anomaly) is posted through `BankingSimulator.transfer`, so balances, statements, fraud features and insights stay consistent. Phase 1–4 modules were extended only additively (optional `ledger` argument, `PendingTransfer.on_success`); without a ledger the Phase 4 tool set and behaviour are unchanged (verified by the untouched 165-test regression suite).
+
+---
+
+## ADR-022: Specialists Recommend, Customers State Amounts
+- **Status**: `VERIFIED`
+- **Context**: A proactive agent naturally wants to act on its own conclusions ("you'll be INR 7,701 short, I'll move INR 13,000 from savings"). Letting agent-computed amounts ground a transfer would reopen the provenance hole that ADR-017 closed.
+- **Decision**: Specialists may recommend money movement, but they quote the exact sentence for the customer to say. `ProvenanceGuard` still requires transfer and goal-contribution amounts to appear in the customer's own messages. UI alert buttons send that sentence as the customer's message, so one click is an explicit customer statement that then goes through YES/NO and the gate. Bill payments are the one bounded exception: the amount comes from the biller record (bank-controlled data, not model output or free text), and the customer must still name the bill.
+
+---
+
+## ADR-023: Side Effects Only After Gate Success (`on_success`)
+- **Status**: `VERIFIED`
+- **Context**: Marking a bill paid or crediting a goal when the payment is *prepared* would misreport state if the customer declines, the OTP fails, or the gate denies (limits, fraud hold, insufficient funds).
+- **Decision**: `PendingTransfer` carries an `on_success(transaction_id)` callback that `EvaAgent._execute` invokes only after `FraudAwareExecutionGateway` returns success. Verified: a credit-card bill that fails for insufficient funds after OTP stays `DUE`.
+
+---
+
+## ADR-024: Customer UI Routes Every Action Through EVA
+- **Status**: `VERIFIED`
+- **Context**: A NetBanking-style UI with Pay / Block card / Add-to-goal buttons could bypass the agent and its guards if buttons called payment endpoints directly.
+- **Decision**: `banking_agent.netbanking` exposes no payment endpoint. Every state-changing button sends a plain-language message to `/api/chat`, taking the same path as typed text: input filter, brain, provenance, customer YES/NO, fraud gate, OTP. The UI imitates the look of HDFC NetBanking for the proposal, but carries a persistent "concept prototype, simulated data, not affiliated" banner, uses no bank logo and has no credential form.

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="EVA orchestrates five specialist agents inside a deterministic guardrail ring">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".5" r=".75">
+      <stop offset="0" stop-color="#0d3d75"/><stop offset="1" stop-color="#020b1f"/>
+    </radialGradient>
+    <radialGradient id="core" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9fd1ff"/><stop offset="1" stop-color="#1b6bb8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="440" rx="20" fill="url(#bg)"/>
+
+  <!-- guardrail ring -->
+  <ellipse cx="600" cy="225" rx="420" ry="178" fill="none" stroke="#7CFC9A" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 8">
+    <animate attributeName="stroke-dashoffset" values="0;-180" dur="12s" repeatCount="indefinite"/>
+  </ellipse>
+  <text x="600" y="425" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#7CFC9A">GUARDRAILS · input filter · provenance · YES/NO · auth · limits · fraud gate · OTP</text>
+
+  <!-- links -->
+  <g stroke="#7cc4ff" stroke-width="2" stroke-dasharray="4 8" stroke-opacity=".7">
+    <line x1="600" y1="225" x2="250" y2="110"><animate attributeName="stroke-dashoffset" values="0;-48" dur="1.6s" repeatCount="indefinite"/></line>
+    <line x1="600" y1="225" x2="950" y2="110"><animate attributeName="stroke-dashoffset" values="0;-48" dur="1.9s" repeatCount="indefinite"/></line>
+    <line x1="600" y1="225" x2="210" y2="320"><animate attributeName="stroke-dashoffset" values="0;-48" dur="1.7s" repeatCount="indefinite"/></line>
+    <line x1="600" y1="225" x2="990" y2="320"><animate attributeName="stroke-dashoffset" values="0;-48" dur="2.1s" repeatCount="indefinite"/></line>
+    <line x1="600" y1="225" x2="600" y2="80"><animate attributeName="stroke-dashoffset" values="0;-48" dur="1.5s" repeatCount="indefinite"/></line>
+  </g>
+
+  <!-- EVA core -->
+  <circle cx="600" cy="225" r="80" fill="url(#core)" opacity=".55">
+    <animate attributeName="r" values="72;88;72" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="600" cy="225" r="48" fill="#0b3d73" stroke="#bfe3ff" stroke-width="2.5" filter="url(#glow)"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="224" font-size="24" font-weight="800" fill="#ffffff">EVA</text>
+    <text x="600" y="244" font-size="10" fill="#bfe3ff" letter-spacing="1">ORCHESTRATOR</text>
+  </g>
+
+  <!-- specialist nodes -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <g transform="translate(600 72)">
+      <rect x="-120" y="-36" width="240" height="64" rx="14" fill="#0f2a4f" stroke="#7cc4ff"/>
+      <circle cx="-96" cy="-4" r="9" fill="#7cc4ff" filter="url(#glow)"/>
+      <text x="-78" y="-10" font-size="15" font-weight="700" fill="#fff">Accounts Agent</text>
+      <text x="-78" y="10" font-size="11" fill="#9fc6ee">balances · statements</text>
+    </g>
+    <g transform="translate(250 110)">
+      <rect x="-140" y="-38" width="280" height="68" rx="14" fill="#0f2a4f" stroke="#ffd36b"/>
+      <circle cx="-116" cy="-4" r="9" fill="#ffd36b" filter="url(#glow)"/>
+      <text x="-98" y="-12" font-size="15" font-weight="700" fill="#fff">Financial Coach</text>
+      <text x="-98" y="6" font-size="11" fill="#ffe7ad">forecast · insights · goals</text>
+      <text x="-98" y="21" font-size="11" fill="#9fc6ee">“You’ll dip to −₹7,701 on 4 Mar”</text>
+    </g>
+    <g transform="translate(950 110)">
+      <rect x="-140" y="-38" width="280" height="68" rx="14" fill="#0f2a4f" stroke="#7CFC9A"/>
+      <circle cx="-116" cy="-4" r="9" fill="#7CFC9A" filter="url(#glow)"/>
+      <text x="-98" y="-12" font-size="15" font-weight="700" fill="#fff">Payments Agent</text>
+      <text x="-98" y="6" font-size="11" fill="#c9f8d4">transfers · BillPay</text>
+      <text x="-98" y="21" font-size="11" fill="#9fc6ee">prepares only, never executes</text>
+    </g>
+    <g transform="translate(210 320)">
+      <rect x="-140" y="-38" width="280" height="68" rx="14" fill="#0f2a4f" stroke="#c9a7ff"/>
+      <circle cx="-116" cy="-4" r="9" fill="#c9a7ff" filter="url(#glow)"/>
+      <text x="-98" y="-12" font-size="15" font-weight="700" fill="#fff">Card Services</text>
+      <text x="-98" y="6" font-size="11" fill="#e4d6ff">block card · stop subscriptions</text>
+      <text x="-98" y="21" font-size="11" fill="#9fc6ee">“StreamMax charges declined”</text>
+    </g>
+    <g transform="translate(990 320)">
+      <rect x="-140" y="-38" width="280" height="68" rx="14" fill="#0f2a4f" stroke="#ff6b70"/>
+      <circle cx="-116" cy="-4" r="9" fill="#ff6b70" filter="url(#glow)">
+        <animate attributeName="opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite"/>
+      </circle>
+      <text x="-98" y="-12" font-size="15" font-weight="700" fill="#fff">Fraud Sentinel</text>
+      <text x="-98" y="6" font-size="11" fill="#ffc2c4">anomalies · disputes</text>
+      <text x="-98" y="21" font-size="11" fill="#9fc6ee">“₹7,999 at 03:12 to a new merchant?”</text>
+    </g>
+  </g>
+</svg>
