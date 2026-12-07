@@ -1,5 +1,7 @@
-# Python Virtual Environments
+# Python Virtual Environments & Tooling Caches
 .venv/
+.python/
+.uv-cache/
 venv/
 ENV/
 env/
@@ -34,3 +36,7 @@ reports/*.txt
 Thumbs.db
 [Dd]esktop.ini
 .DS_Store
+
+# Downloaded benchmark datasets and trained model artifacts
+datasets/external/
+models/*.pkl

@@ -3,16 +3,24 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "banking-eval"
+name = "eva-safe-banking"
 version = "0.1.0"
-description = "Phase 0 Evaluation Foundation for Secure Agentic Banking Assistant"
+description = "EVA: a safe agentic banking assistant research simulator"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7.0",
 ]
 
 [project.optional-dependencies]
+agent = [
+    "anthropic>=0.40.0",
+]
+ml = [
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "scikit-learn>=1.5.0",
+]
 dev = [
     "pytest>=8.0.0",
 ]
